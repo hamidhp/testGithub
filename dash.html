@@ -1,1 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Iran Dashboard · Isfahan Weather & Tehran Time</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1220;
+      --panel: rgba(22, 33, 52, .88);
+      --panel-soft: rgba(255, 255, 255, .045);
+      --line: rgba(255, 255, 255, .09);
+      --text: #f3f6fb;
+      --muted: #9aa8bd;
+      --accent: #73e0c1;
+      --accent-2: #a7b8ff;
+      --warning: #ffd27b;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background: radial-gradient(ellipse at 12% 0%, #1b3850 0, transparent 38%),
+                  radial-gradient(ellipse at 95% 35%, #28234d 0, transparent 33%), var(--bg);
+      padding: 38px 20px 48px;
+    }
+    main { width: min(1050px, 100%); margin: 0 auto; }
+    header { margin: 0 0 26px; }
+    .eyebrow { color: var(--accent); font-size: .75rem; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); margin: 8px 0 6px; letter-spacing: -.04em; }
+    .subtitle { margin: 0; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      min-width: 0; padding: 24px; border: 1px solid var(--line); border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,.055), transparent 55%), var(--panel);
+      box-shadow: 0 18px 55px rgba(0,0,0,.2); backdrop-filter: blur(14px);
+    }
+    .card h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .location { color: var(--muted); font-size: .9rem; margin-top: 5px; }
+    .weather-main { display: flex; align-items: center; gap: 17px; margin: 27px 0 24px; }
+    .weather-icon { font-size: 3.2rem; line-height: 1; }
+    .temperature { font-size: clamp(3rem, 8vw, 4.5rem); font-weight: 650; letter-spacing: -.08em; line-height: 1; }
+    .condition { color: var(--muted); margin-top: 8px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .metric { padding: 13px 12px; border-radius: 13px; background: var(--panel-soft); }
+    .metric-label { display: block; color: var(--muted); font-size: .76rem; margin-bottom: 5px; }
+    .metric-value { font-weight: 650; font-size: .96rem; }
+    .time { font-variant-numeric: tabular-nums; font-size: clamp(2.7rem, 8vw, 4.25rem); letter-spacing: -.055em; font-weight: 650; margin: 26px 0 5px; }
+    .time-zone { color: var(--muted); }
+    .date-line { margin-top: 23px; padding-top: 19px; border-top: 1px solid var(--line); }
+    .date-line strong { display: block; font-size: 1.08rem; margin-top: 7px; }
+    .date-line .gregorian { color: var(--muted); font-size: .88rem; margin-top: 5px; }
+    .wide { grid-column: 1 / -1; }
+    .converter-intro { color: var(--muted); margin: 7px 0 20px; font-size: .9rem; }
+    .converter-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: end; }
+    label { display: block; color: var(--muted); font-size: .83rem; margin-bottom: 8px; }
+    input {
+      width: 100%; min-height: 48px; color: var(--text); background: rgba(6, 12, 22, .65);
+      border: 1px solid var(--line); border-radius: 12px; padding: 0 13px; font: inherit; outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(115,224,193,.12); }
+    input[type="date"] { color-scheme: dark; }
+    .swap { min-height: 48px; width: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-soft); color: var(--accent); font-size: 1.25rem; cursor: pointer; }
+    button { font: inherit; }
+    .actions { display: flex; align-items: center; gap: 12px; margin-top: 17px; }
+    .primary, .refresh {
+      color: #071711; background: var(--accent); border: 0; border-radius: 11px; padding: 11px 16px;
+      font-weight: 750; cursor: pointer;
+    }
+    .refresh { color: var(--text); background: var(--panel-soft); border: 1px solid var(--line); padding: 8px 11px; font-size: .82rem; }
+    button:hover { filter: brightness(1.08); }
+    .message { color: var(--muted); font-size: .86rem; }
+    .message.error { color: #ff9a9a; }
+    .source { color: var(--muted); font-size: .78rem; margin: 14px 0 0; }
+    footer { color: var(--muted); text-align: center; font-size: .78rem; margin-top: 22px; }
+    @media (max-width: 680px) {
+      body { padding: 26px 14px 36px; }
+      .grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .card { padding: 20px; }
+      .converter-grid { grid-template-columns: 1fr; gap: 12px; }
+      .swap { width: 100%; min-height: 40px; }
+      .metrics { gap: 7px; }
+      .metric { padding: 11px 9px; }
+      .metric-label { font-size: .7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">Live · Iran</div>
+      <h1>Iran Dashboard</h1>
+      <p class="subtitle">Isfahan weather, Tehran time, and Persian calendar tools.</p>
+    </header>
 
+    <section class="grid" aria-label="Iran dashboard">
+      <article class="card" aria-labelledby="weather-heading">
+        <div class="card-top">
+          <div>
+            <h2 id="weather-heading">Isfahan weather</h2>
+            <div class="location">Isfahan, Iran · 32.65°N, 51.67°E</div>
+          </div>
+          <button class="refresh" id="refresh-weather" type="button" aria-label="Refresh weather">↻ Refresh</button>
+        </div>
+        <div class="weather-main" aria-live="polite">
+          <div class="weather-icon" id="weather-icon" aria-hidden="true">⛅</div>
+          <div>
+            <div class="temperature" id="temperature">--°</div>
+            <div class="condition" id="condition">Loading weather…</div>
+          </div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="metric-label">Feels like</span><span class="metric-value" id="feels-like">--</span></div>
+          <div class="metric"><span class="metric-label">Humidity</span><span class="metric-value" id="humidity">--</span></div>
+          <div class="metric"><span class="metric-label">Wind</span><span class="metric-value" id="wind">--</span></div>
+        </div>
+        <p class="source" id="weather-updated">Weather data by Open-Meteo.</p>
+      </article>
+
+      <article class="card" aria-labelledby="clock-heading">
+        <h2 id="clock-heading">Tehran time</h2>
+        <div class="time" id="tehran-time" aria-live="off">--:--:--</div>
+        <div class="time-zone">Asia/Tehran · UTC+03:30</div>
+        <div class="date-line">
+          <span class="eyebrow">Iran date · Persian calendar</span>
+          <strong id="persian-date">Loading…</strong>
+          <div class="gregorian" id="gregorian-date"></div>
+        </div>
+      </article>
+
+      <article class="card wide" aria-labelledby="converter-heading">
+        <h2 id="converter-heading">Calendar converter</h2>
+        <p class="converter-intro">Convert dates between the Gregorian and Persian (Jalali) calendars.</p>
+        <div class="converter-grid">
+          <div>
+            <label for="gregorian-input">Gregorian date</label>
+            <input id="gregorian-input" type="date" autocomplete="off">
+          </div>
+          <button id="swap-dates" class="swap" type="button" title="Swap dates" aria-label="Swap the calendar dates">⇄</button>
+          <div>
+            <label for="persian-input">Persian date (YYYY/MM/DD)</label>
+            <input id="persian-input" type="text" inputmode="numeric" placeholder="1403/01/01" autocomplete="off" aria-describedby="converter-message">
+          </div>
+        </div>
+        <div class="actions">
+          <button id="convert" class="primary" type="button">Convert</button>
+          <span class="message" id="converter-message" role="status">Enter either date and choose Convert.</span>
+        </div>
+      </article>
+    </section>
+    <footer>Times and dates use your browser’s internationalization support. Weather refreshes automatically.</footer>
+  </main>
+
+  <script>
+    (() => {
+      const tehranZone = 'Asia/Tehran';
+      const persianPartsFormatter = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', {
+        timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric'
+      });
+
+      function partsFor(date) {
+        const parts = persianPartsFormatter.formatToParts(date);
+        const value = {};
+        for (const part of parts) if (part.type !== 'literal') value[part.type] = Number(part.value);
+        return { year: value.year, month: value.month, day: value.day };
+      }
+
+      function utcDate(year, month, day) {
+        const date = new Date(0);
+        date.setUTCHours(12, 0, 0, 0);
+        date.setUTCFullYear(year, month - 1, day);
+        return date;
+      }
+
+      function gregorianToPersian(dateString) {
+        const [year, month, day] = dateString.split('-').map(Number);
+        const date = utcDate(year, month, day);
+        const result = partsFor(date);
+        return `${result.year}/${String(result.month).padStart(2, '0')}/${String(result.day).padStart(2, '0')}`;
+      }
+
+      function persianToGregorian(input) {
+        const normalized = input
+          .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+          .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+          .trim();
+        const match = normalized.match(/^(\d{1,4})\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{1,2})$/);
+        if (!match) throw new Error('Use YYYY/MM/DD, for example 1403/01/01.');
+        const [, yearText, monthText, dayText] = match;
+        const year = Number(yearText), month = Number(monthText), day = Number(dayText);
+        if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) throw new Error('That Persian date is outside the valid range.');
+
+        // Locate the first Gregorian day belonging to the requested Persian year.
+        let low = utcDate(year + 620, 1, 1).getTime();
+        let high = utcDate(year + 623, 1, 1).getTime();
+        const dayMs = 86400000;
+        while (low < high) {
+          const midDay = Math.floor((low + high) / (2 * dayMs));
+          const mid = midDay * dayMs + 12 * 60 * 60 * 1000;
+          if (partsFor(new Date(mid)).year < year) low = (midDay + 1) * dayMs;
+          else high = midDay * dayMs;
+        }
+        let candidate = new Date(Math.floor(low / dayMs) * dayMs + 12 * 60 * 60 * 1000);
+        for (let i = 0; i < 370; i++) {
+          const p = partsFor(candidate);
+          if (p.year === year && p.month === month && p.day === day) {
+            return `${candidate.getUTCFullYear()}-${String(candidate.getUTCMonth() + 1).padStart(2, '0')}-${String(candidate.getUTCDate()).padStart(2, '0')}`;
+          }
+          if (p.year > year || (p.year === year && (p.month > month || (p.month === month && p.day > day)))) break;
+          candidate = new Date(candidate.getTime() + dayMs);
+        }
+        throw new Error('That Persian date does not exist. Check the month and day.');
+      }
+
+      const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tehranZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+      });
+      const persianDisplay = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+        timeZone: tehranZone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      const gregorianDisplay = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tehranZone, weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+      function updateClock() {
+        const now = new Date();
+        document.getElementById('tehran-time').textContent = timeFormatter.format(now);
+        document.getElementById('persian-date').textContent = persianDisplay.format(now);
+        document.getElementById('gregorian-date').textContent = gregorianDisplay.format(now);
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      const weatherCodes = {
+        0: ['Clear sky', '☀️'], 1: ['Mainly clear', '🌤️'], 2: ['Partly cloudy', '⛅'], 3: ['Overcast', '☁️'],
+        45: ['Fog', '🌫️'], 48: ['Rime fog', '🌫️'], 51: ['Light drizzle', '🌦️'], 53: ['Drizzle', '🌦️'], 55: ['Heavy drizzle', '🌧️'],
+        56: ['Freezing drizzle', '🌧️'], 57: ['Heavy freezing drizzle', '🌧️'], 61: ['Slight rain', '🌦️'], 63: ['Rain', '🌧️'], 65: ['Heavy rain', '🌧️'],
+        66: ['Freezing rain', '🌧️'], 67: ['Heavy freezing rain', '🌧️'], 71: ['Slight snow', '🌨️'], 73: ['Snow', '🌨️'], 75: ['Heavy snow', '❄️'],
+        77: ['Snow grains', '🌨️'], 80: ['Rain showers', '🌦️'], 81: ['Rain showers', '🌧️'], 82: ['Heavy rain showers', '🌧️'],
+        85: ['Snow showers', '🌨️'], 86: ['Heavy snow showers', '❄️'],  ಕೇಳ: ['Thunderstorm', '⛈️'], 95: ['Thunderstorm', '⛈️'],
+        96: ['Thunderstorm with hail', '⛈️'], 99: ['Thunderstorm with hail', '⛈️']
+      };
+      async function loadWeather() {
+        const condition = document.getElementById('condition');
+        condition.textContent = 'Loading weather…';
+        try {
+          const url = 'https://api.open-meteo.com/v1/forecast?latitude=32.6546&longitude=51.6680&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&temperature_unit=celsius&wind_speed_unit=kmh&timezone=Asia%2FTehran';
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Weather service unavailable');
+          const data = await response.json();
+          const current = data.current;
+          const description = weatherCodes[current.weather_code] || ['Current conditions', '🌡️'];
+          document.getElementById('temperature').textContent = `${Math.round(current.temperature_2m)}°`;
+          document.getElementById('weather-icon').textContent = description[1];
+          condition.textContent = description[0];
+          document.getElementById('feels-like').textContent = `${Math.round(current.apparent_temperature)}°C`;
+          document.getElementById('humidity').textContent = `${current.relative_humidity_2m}%`;
+          document.getElementById('wind').textContent = `${Math.round(current.wind_speed_10m)} km/h`;
+          const updated = new Date(current.time);
+          document.getElementById('weather-updated').textContent = `Updated ${new Intl.DateTimeFormat('en-GB', { timeZone: tehranZone, hour: '2-digit', minute: '2-digit' }).format(updated)} Tehran time · Weather data by Open-Meteo.`;
+        } catch (error) {
+          condition.textContent = 'Could not load weather. Check your connection and try again.';
+          document.getElementById('weather-updated').textContent = 'Weather data by Open-Meteo.';
+        }
+      }
+      loadWeather();
+      document.getElementById('refresh-weather').addEventListener('click', loadWeather);
+      setInterval(loadWeather, 15 * 60 * 1000);
+
+      const gregorianInput = document.getElementById('gregorian-input');
+      const persianInput = document.getElementById('persian-input');
+      const message = document.getElementById('converter-message');
+      const now = new Date();
+      const todayInTehran = new Intl.DateTimeFormat('en-CA', { timeZone: tehranZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+      gregorianInput.value = todayInTehran;
+      persianInput.value = gregorianToPersian(todayInTehran);
+
+      document.getElementById('convert').addEventListener('click', () => {
+        message.classList.remove('error');
+        try {
+          if (document.activeElement === persianInput) {
+            gregorianInput.value = persianToGregorian(persianInput.value);
+            message.textContent = 'Converted Persian date to Gregorian.';
+          } else {
+            if (!gregorianInput.value) throw new Error('Choose a Gregorian date or focus the Persian date field to convert it.');
+            persianInput.value = gregorianToPersian(gregorianInput.value);
+            message.textContent = 'Converted Gregorian date to Persian.';
+          }
+        } catch (error) {
+          message.textContent = error.message;
+          message.classList.add('error');
+        }
+      });
+      gregorianInput.addEventListener('change', () => {
+        if (!gregorianInput.value) return;
+        persianInput.value = gregorianToPersian(gregorianInput.value);
+        message.classList.remove('error');
+        message.textContent = 'Converted Gregorian date to Persian.';
+      });
+      persianInput.addEventListener('change', () => {
+        try {
+          gregorianInput.value = persianToGregorian(persianInput.value);
+          message.classList.remove('error');
+          message.textContent = 'Converted Persian date to Gregorian.';
+        } catch (error) {
+          message.textContent = error.message;
+          message.classList.add('error');
+        }
+      });
+      document.getElementById('swap-dates').addEventListener('click', () => {
+        try {
+          gregorianInput.value = persianToGregorian(persianInput.value);
+          persianInput.value = gregorianToPersian(gregorianInput.value);
+          message.classList.remove('error');
+          message.textContent = 'Dates are synchronized.';
+        } catch (error) {
+          message.textContent = error.message;
+          message.classList.add('error');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
