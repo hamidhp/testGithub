@@ -11,6 +11,7 @@ text
 | `obsidian.md` | [View](https://github.com/hamidhp/testGithub/blob/master/obsidian.md) |
 | `py_test.py` | [View](https://github.com/hamidhp/testGithub/blob/master/py_test.py) |
 | `todo.md` | [View](https://github.com/hamidhp/testGithub/blob/master/todo.md) |
+| `svg.svg` | [View](https://github.com/hamidhp/testGithub/blob/master/svg.svg) |
 
 ```mermaid
 flowchart TD
