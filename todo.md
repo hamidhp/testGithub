@@ -1,8 +1,8 @@
+delam⚪ REAL.W
+
+
 dgbasekhst
 Re, ⚪W
-
-
-
 
 HamjkW!(img?)
 
