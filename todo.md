@@ -1,8 +1,5 @@
-delam⚪ REAL.W
 
-
-dgbasekhst
-Re, ⚪W
+Re ⚪REAL.W
 
 HamjkW!(img?)
 
