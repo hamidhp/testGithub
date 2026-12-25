@@ -1,4 +1,4 @@
 
 Re⚪
 
-Micro-Task
+Note, Plan, do Micro-Task
