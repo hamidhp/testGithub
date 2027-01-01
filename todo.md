@@ -1,6 +1,6 @@
 
 ⚪Re...
-dg ⚪⚪ ⚪⚪⚪⚪⚪ 100x⚪
+dg ⚪⚪ ⚪⚪⚪⚪⚪ 10x⚪
 
 Note, Plan, do Micro-Task
 
